@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider  } from "firebase/app-check";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import {
   getFirestore, collection, addDoc, query, where, getDocs, serverTimestamp,
@@ -15,15 +15,15 @@ const app = initializeApp({
   appId: import.meta.env.VITE_APP_ID,
 });
 
-// Jeton de debug App Check (accepté pour la soumission)
-if (import.meta.env.VITE_APPCHECK_DEBUG === "true") {
+// Le debug n'est actif qu'en développement (npm run dev), jamais dans le build publié
+if (import.meta.env.DEV && import.meta.env.VITE_APPCHECK_DEBUG === "true") {
   (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 }
 
 const siteKey = import.meta.env.VITE_RECAPTCHA_KEY;
 if (siteKey) {
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(siteKey),
+    provider: new ReCaptchaEnterpriseProvider(siteKey),
     isTokenAutoRefreshEnabled: true,
   });
 } else {
